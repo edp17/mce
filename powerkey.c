@@ -3070,6 +3070,28 @@ pwrkey_datapipe_keypress_event_cb(gconstpointer const data)
     switch( ev->type ) {
     case EV_KEY:
         switch( ev->code ) {
+        case KEY_HOME:
+            /* Wake the display without emulating the power key.
+             * Home navigation is handled independently by Lipstick.
+             */
+            if( ev->value == 0 &&
+                system_state == MCE_SYSTEM_STATE_USER &&
+                proximity_sensor_actual == COVER_OPEN &&
+                lid_sensor_filtered != COVER_CLOSED ) {
+
+                switch( display_state_next ) {
+                case MCE_DISPLAY_OFF:
+                case MCE_DISPLAY_LPM_OFF:
+                case MCE_DISPLAY_LPM_ON:
+                    mce_log(LL_CRUCIAL, "homekey: waking display");
+                    pwrkey_action_unblank();
+                    break;
+
+                default:
+                    break;
+                }
+            }
+            break;
         case KEY_POWER:
             if( ev->value == 1 ) {
                 /* Use event time infomation provided by kernel.
